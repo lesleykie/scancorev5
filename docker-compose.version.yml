@@ -1,0 +1,42 @@
+# Version-specific deployment example
+services:
+  nextjs:
+    image: ghcr.io/lesleykie/scancore-v2/scancore:${SCANCORE_VERSION:-latest}
+    restart: unless-stopped
+    ports:
+      - "3456:3456"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/scancore
+      - PORT=3456
+      - JWT_SECRET=${JWT_SECRET}
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    ports:
+      - "5678:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=scancore
+      - POSTGRES_USER=postgres
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8765:80"
+    environment:
+      - PMA_HOST=postgres
+      - PMA_PORT=5432
+      - PMA_ARBITRARY=1
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
+    driver: local

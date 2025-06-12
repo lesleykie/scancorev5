@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  scancore:
+    image: ghcr.io/lesleykie/lesleykie-scancore-v2:latest
+    container_name: scancore-prod
+    ports:
+      - "3456:3456"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=${DATABASE_URL}
+      - JWT_SECRET=${JWT_SECRET}
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+      - NEXTAUTH_URL=${NEXTAUTH_URL}
+    depends_on:
+      - postgres
+    restart: unless-stopped
+    volumes:
+      - ./docker-data/scancore/uploads:/app/uploads
+      - ./docker-data/scancore/config:/app/config
+    networks:
+      - scancore-network
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: scancore-postgres-prod
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker-data/postgres/init:/docker-entrypoint-initdb.d
+    networks:
+      - scancore-network
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    container_name: scancore-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./ssl:/etc/nginx/ssl
+    depends_on:
+      - scancore
+    networks:
+      - scancore-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  scancore-network:
+    driver: bridge

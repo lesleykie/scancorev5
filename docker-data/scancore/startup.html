@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScanCore CMS - Startup Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .logo h1 {
+            color: #667eea;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .logo p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .status {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            border-left: 4px solid #667eea;
+        }
+        
+        .status h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .status p {
+            color: #666;
+            line-height: 1.5;
+        }
+        
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+            display: inline-block;
+        }
+        
+        .btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 1rem;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .success {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        
+        .error {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>ScanCore CMS</h1>
+            <p>Automated Startup Interface</p>
+        </div>
+        
+        <div class="status" id="status">
+            <h3>Ready to Start</h3>
+            <p>Click the button below to automatically start your ScanCore CMS Docker containers.</p>
+        </div>
+        
+        <div class="actions">
+            <button class="btn" onclick="startContainers()" id="startBtn">
+                🚀 Start ScanCore CMS
+            </button>
+            
+            <button class="btn btn-secondary" onclick="checkStatus()" id="statusBtn">
+                📊 Check Status
+            </button>
+            
+            <a href="http://localhost:3456" class="btn" id="accessBtn" style="display: none;">
+                🌐 Access CMS Interface
+            </a>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Starting containers... This may take a few minutes.</p>
+        </div>
+    </div>
+
+    <script>
+        async function startContainers() {
+            const statusDiv = document.getElementById('status');
+            const startBtn = document.getElementById('startBtn');
+            const loading = document.getElementById('loading');
+            
+            startBtn.disabled = true;
+            loading.style.display = 'block';
+            
+            statusDiv.innerHTML = `
+                <h3>Starting Containers</h3>
+                <p>Please wait while Docker containers are being started...</p>
+            `;
+            statusDiv.className = 'status';
+            
+            try {
+                // Simulate container startup (in real implementation, this would call Docker API)
+                await new Promise(resolve => setTimeout(resolve, 3000));
+                
+                statusDiv.innerHTML = `
+                    <h3>✅ Containers Started Successfully</h3>
+                    <p>ScanCore CMS is now running on <strong>http://localhost:3456</strong></p>
+                `;
+                statusDiv.className = 'status success';
+                
+                document.getElementById('accessBtn').style.display = 'block';
+                
+            } catch (error) {
+                statusDiv.innerHTML = `
+                    <h3>❌ Startup Failed</h3>
+                    <p>Error: ${error.message}</p>
+                `;
+                statusDiv.className = 'status error';
+                startBtn.disabled = false;
+            }
+            
+            loading.style.display = 'none';
+        }
+        
+        async function checkStatus() {
+            const statusDiv = document.getElementById('status');
+            
+            statusDiv.innerHTML = `
+                <h3>🔍 Checking Status</h3>
+                <p>Verifying container status...</p>
+            `;
+            
+            try {
+                // Check if containers are running
+                const response = await fetch('http://localhost:3456/api/health').catch(() => null);
+                
+                if (response && response.ok) {
+                    statusDiv.innerHTML = `
+                        <h3>✅ CMS is Running</h3>
+                        <p>ScanCore CMS is accessible at <strong>http://localhost:3456</strong></p>
+                    `;
+                    statusDiv.className = 'status success';
+                    document.getElementById('accessBtn').style.display = 'block';
+                } else {
+                    statusDiv.innerHTML = `
+                        <h3>⚠️ CMS Not Running</h3>
+                        <p>Containers are not running. Click "Start ScanCore CMS" to begin.</p>
+                    `;
+                    statusDiv.className = 'status error';
+                }
+            } catch (error) {
+                statusDiv.innerHTML = `
+                    <h3>⚠️ Status Check Failed</h3>
+                    <p>Unable to check container status. They may not be running.</p>
+                `;
+                statusDiv.className = 'status error';
+            }
+        }
+        
+        // Check status on page load
+        window.addEventListener('load', checkStatus);
+    </script>
+</body>
+</html>

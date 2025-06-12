@@ -1,0 +1,22 @@
+# This file documents the production environment configuration
+# Actual configuration is done through GitHub UI
+
+environment_name: production
+protection_rules:
+  - type: required_reviewers
+    required_reviewers: 2
+  - type: wait_timer
+    wait_timer: 5
+
+variables:
+  - name: DEPLOYMENT_URL
+    value: https://scancore.example.com
+  - name: DATABASE_URL
+    value: postgresql://prod_user:password@prod-db:5432/scancore_prod
+
+secrets:
+  - POSTGRES_PASSWORD
+  - JWT_SECRET
+  - NEXTAUTH_SECRET
+  - AWS_ACCESS_KEY_ID
+  - AWS_SECRET_ACCESS_KEY

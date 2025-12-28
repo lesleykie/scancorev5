@@ -1,5 +1,5 @@
 # Use Node.js 20 Alpine as base image
-FROM node:20-alpine AS base
+FROM node:25-alpine AS base
 
 # Install system dependencies needed for native modules
 RUN apk add --no-cache \
